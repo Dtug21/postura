@@ -50,12 +50,12 @@ for(var _k in FIGS){if(!FIGS[_k].b)FIGS[_k].b=FIGS[_k].a}
 /* ---------- Ejercicios ---------- */
 /* tipo: act = activar (lo inhibido) · sol = soltar (lo tenso) · resp = respiración */
 var EX={
- resp:{n:'Respiración diafragmática 360°',tipo:'resp',zona:'Diafragma',fig:'resp',
+ resp:{n:'Respiración diafragmática 360°',tipo:'resp',br:{i:4,o:6,p:1},zona:'Diafragma',fig:'resp',
   pasos:['Acostado boca arriba, rodillas dobladas. Una mano en el pecho y otra en el abdomen.','Inhala por la nariz 4 s: se expanden el abdomen y las costillas hacia los lados y atrás. La mano del pecho casi no se mueve.','Exhala lento por la boca 6 s, como empañando un vidrio, hasta que las costillas bajen.','Pausa 1–2 s y repite.'],
   siente:'Las costillas bajas se abren como un paraguas; el cuello queda quieto y suelto.',
   error:'Subir los hombros o inflar solo la guata empujando hacia afuera.',
   por:'Con la postura adelantada respiras con el pecho y los músculos del cuello (escalenos, ECM), lo que mantiene tensos el trapecio y el elevador. Volver al diafragma descarga el cuello.'},
- resp90:{n:'Respiración 90/90 con pies en la pared',tipo:'resp',zona:'Diafragma y abdomen',fig:'resp90',
+ resp90:{n:'Respiración 90/90 con pies en la pared',tipo:'resp',br:{i:4,o:7,p:2},zona:'Diafragma y abdomen',fig:'resp90',
   pasos:['Acostado, pies en la pared con caderas y rodillas a 90°.','Presiona suave los talones contra la pared hasta sentir que la parte de atrás del muslo trabaja y la lumbar toca el suelo.','Inhala por la nariz 4 s hacia la espalda y los costados.','Exhala completo por la boca 6–8 s; al final aprieta suave el abdomen bajo, como cerrando un cierre.'],
   siente:'La pelvis se acomoda (deja de ir hacia adelante) y las costillas bajan.',
   error:'Arquear la lumbar o empujar con los pies tan fuerte que se tensa el cuello.',

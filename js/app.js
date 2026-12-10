@@ -98,7 +98,8 @@ function keep(box,fn){var y=window.scrollY,top=box?box.scrollTop:0,h={};
   (box||document).querySelectorAll('.levels,.seg').forEach(function(e,i){if(h[i]!=null)e.scrollLeft=h[i]});
   if(box)box.scrollTop=top;window.scrollTo(0,y)}
 function render(){({hoy:rHoy,plan:rPlan,prog:rProg,aj:rAj})[TAB]()}
-function dose(it){var s=it.s>1?it.s+' × ':'';if(it.n)return s+it.n+(it.t?' × '+it.t+' s':'')+(it.l?' por lado':'');if(it.t>=120)return Math.round(it.t/60)+' min';return s+it.t+' s'+(it.l?' por lado':'')}
+function nBr(it){var b=EX[it.id].br;return it.n||Math.round(it.t/(b.i+b.o+b.p))}
+function dose(it){var B=EX[it.id].br;if(B){var nb=nBr(it);return nb+' respiraciones · ~'+Math.max(1,Math.round(nb*(B.i+B.o+B.p)/60))+' min'}var s=it.s>1?it.s+' × ':'';if(it.n)return s+it.n+(it.t?' × '+it.t+' s':'')+(it.l?' por lado':'');if(it.t>=120)return Math.round(it.t/60)+' min';return s+it.t+' s'+(it.l?' por lado':'')}
 function minutos(L){var s=0;LV[L].r.forEach(function(it){var sets=it.s*(it.l?2:1);s+=sets*((it.n||1)*((it.t||0)+(it.n?3:0)))+sets*20});return Math.round(s/60)}
 function tipoTag(t){return t==='sol'?'<span class="pill" style="color:var(--warm);background:var(--warm-soft)">Soltar</span>':t==='resp'?'<span class="pill" style="color:#3B9EEB;background:rgba(59,158,235,.13)">Respirar</span>':'<span class="pill" style="color:var(--accent);background:var(--accent-soft)">Activar</span>'}
 
@@ -302,22 +303,26 @@ function plDraw(){var it=PL.it,e=EX[it.id],R=46,cf=2*Math.PI*R;
   $('#plTtl').textContent=(PL.i+1)+' de '+PL.list.length;
   $('#plBody').innerHTML='<div class="ptrack"><i style="width:'+(PL.i/PL.list.length*100)+'%"></i></div><div class="stage img"><div class="pphoto">'+photo(e.fig)+'</div>'+
    '<div style="text-align:center"><div class="pre-k">'+(e.tipo==='sol'?'Soltar':e.tipo==='resp'?'Respirar':'Activar')+' · '+e.zona+'</div><div style="font:700 21px/1.2 var(--round);margin-top:4px">'+e.n+'</div><div class="nextup">'+dose(it)+(it.v?' · '+it.v:'')+'</div></div>'+
-   '<div class="bring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="'+R+'" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="5"/><circle id="arc" cx="50" cy="50" r="'+R+'" fill="none" stroke="#2FD3C1" stroke-width="5" stroke-linecap="round" stroke-dasharray="'+cf+'" stroke-dashoffset="'+cf+'"/></svg><div class="in"><div class="ph" id="ph"></div><div class="sec" id="sec"></div><div class="info" id="inf"></div></div></div>'+
+   '<div class="bring">'+(e.br?'<div class="orb" id="orb"></div>':'')+'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="'+R+'" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="5"/><circle id="arc" cx="50" cy="50" r="'+R+'" fill="none" stroke="#2FD3C1" stroke-width="5" stroke-linecap="round" stroke-dasharray="'+cf+'" stroke-dashoffset="'+cf+'"/></svg><div class="in"><div class="ph" id="ph"></div><div class="sec" id="sec"></div><div class="info" id="inf"></div></div></div>'+
    '<p class="cue" id="cue"></p></div><div class="pctl"><button class="press" id="pPrev" aria-label="Anterior">'+ic('back','fill')+'</button><button class="main press" id="pMain" aria-label="Iniciar">'+ic('play','fill')+'</button><button class="press" id="pNext" aria-label="Siguiente">'+ic('skip','fill')+'</button></div>';
   $('#pPrev').onclick=function(){plGoto(Math.max(0,PL.i-1))};$('#pNext').onclick=function(){plGoto(PL.i+1)};$('#pMain').onclick=plMain;
   $('.stage .photo').onclick=function(){ficha(it)};
+  if(e.br){var f3=$('.stage .f3d');if(f3)f3.classList.remove('loop3')}
   plUI()}
 function sideTxt(){return PL.it.l?(PL.set%2===0?'Lado derecho':'Lado izquierdo'):''}
 function plUI(){var it=PL.it,ph=PL.ph,arc=$('#arc'),cf=2*Math.PI*46,setN=it.l?Math.floor(PL.set/2)+1:PL.set+1;
   var info='Serie '+Math.min(setN,it.s)+' de '+it.s+(it.l?' · '+sideTxt():'');$('#inf').textContent=info;
   var main=$('#pMain');
+  if(ph==='ready'&&EX[it.id].br){var B=EX[it.id].br;$('#ph').textContent='Respiraciones';$('#sec').textContent=nBr(it);arc.style.strokeDashoffset=cf;
+    $('#cue').textContent='Toca ▶ y sigue el círculo: crece al inhalar ('+B.i+' s) y se achica al exhalar ('+B.o+' s). Suena un tono al cambiar.';main.innerHTML=ic('play','fill');return}
   if(ph==='ready'){$('#ph').textContent=it.t?'Listo':'Tu ritmo';$('#sec').textContent=it.n?it.n:it.t;arc.style.strokeDashoffset=cf;
     $('#cue').textContent=it.t?(it.n?'Toca ▶ para guiar '+it.n+' repeticiones de '+it.t+' s.':'Toca ▶ para empezar a sostener.'):'Haz '+it.n+' repeticiones lentas y toca ✓ al terminar la serie.';
     main.innerHTML=it.t?ic('play','fill'):ic('check');}
   else if(ph==='hold'||ph==='gap'||ph==='rest'){main.innerHTML=ic('skip','fill')}
 }
 function plMain(){var it=PL.it;
-  if(PL.ph==='ready'){if(it.t)return plRun('hold',it.t);return plSetDone()}
+  if(PL.ph==='ready'){if(EX[it.id].br)return plBreath();if(it.t)return plRun('hold',it.t);return plSetDone()}
+  if(PL.ph==='breath'){PL.stop=1;return}
   if(PL.ph==='hold'||PL.ph==='gap'){clearInterval(plT);return plSetDone()}
   if(PL.ph==='rest'){clearInterval(plT);PL.ph='ready';plUI()}}
 function plRun(ph,secs){clearInterval(plT);PL.ph=ph;var t0=Date.now(),dur=secs*1000,cf=2*Math.PI*46,e=EX[PL.it.id],last=-1;
@@ -332,6 +337,21 @@ function plRun(ph,secs){clearInterval(plT);PL.ph=ph;var t0=Date.now(),dur=secs*1
       if(ph==='hold'){if(PL.it.n){PL.rep++;if(PL.rep<PL.it.n){beep(660);return plRun('gap',3)}}return plSetDone()}
       if(ph==='gap')return plRun('hold',PL.it.t);
       if(ph==='rest'){beep(880);haptic(30);PL.ph='ready';plUI()}}},100)}
+/* Guía de respiración: el círculo y la figura crecen al inhalar y bajan al exhalar */
+function plBreath(){var it=PL.it,e=EX[it.id],B=e.br,cyc=B.i+B.o+B.p,N=nBr(it),cf=2*Math.PI*46,t0=performance.now(),last='',f3=$('.stage .f3d');
+  PL.ph='breath';PL.stop=0;$('#pMain').innerHTML=ic('skip','fill');var orb=$('#orb');if(orb)orb.style.transition='none';
+  var cues={i:'Inhala por la nariz: abdomen y costillas hacia los lados y atrás. Hombros quietos.',o:'Exhala lento por la boca, como empañando un vidrio. Deja bajar las costillas.',p:'Pausa suave, sin aguantar.'};
+  (function fr(){if(PL.ph!=='breath'||!$('#orb'))return;
+    var el=(performance.now()-t0)/1000,k=Math.floor(el/cyc),x=el-k*cyc;
+    if(k>=N||PL.stop){PL.stop=0;return plSetDone()}
+    var ph,pr,left,sz;
+    if(x<B.i){ph='i';pr=x/B.i;left=B.i-x;sz=easeIO(pr)}else if(x<B.i+B.o){ph='o';pr=(x-B.i)/B.o;left=B.i+B.o-x;sz=1-easeIO(pr)}else{ph='p';pr=(x-B.i-B.o)/B.p;left=cyc-x;sz=0}
+    if(ph+k!==last){last=ph+k;if(ph==='i'){beep(523,.35);haptic(25)}else if(ph==='o'){beep(392,.45);haptic([10,40,10])}
+      $('#ph').textContent={i:'Inhala',o:'Exhala',p:'Pausa'}[ph];$('#cue').textContent=cues[ph];$('#inf').textContent='Respiración '+(k+1)+' de '+N}
+    $('#sec').textContent=Math.ceil(left-1e-6);$('#arc').style.strokeDashoffset=cf*(1-pr);$('#arc').style.stroke=ph==='o'?'#FF9F45':'#2FD3C1';
+    if(orb){orb.style.transform='scale('+(.45+.6*sz).toFixed(3)+')';orb.style.opacity=(.18+.3*sz).toFixed(2)}
+    if(f3)set3d(f3,sz);
+    requestAnimationFrame(fr)})()}
 function plSetDone(){clearInterval(plT);beep(990,.3);haptic([30,60,30]);PL.set++;PL.rep=0;
   if(PL.set>=PL.sets){toast('¡Listo! Siguiente');return setTimeout(function(){plGoto(PL.i+1)},600)}
   var rest=PL.it.l&&PL.set%2===1?8:EX[PL.it.id].tipo==='act'?30:15;plRun('rest',rest)}
