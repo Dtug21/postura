@@ -79,10 +79,10 @@ POSES = {
             'b': {'orient': (58, 0, 0), 'bones': M(both('upperarm01', 58, 0, -48), STR, both('upperleg01', -58), both('lowerleg01', 16))},
             'props': ['db2', 'mat'], 'yaw': -14, 'g': 'pelvis.L'},
  # --- Soltar ---
- 'pect': {'a': {'orient': STAND, 'bones': M({'upperarm01.L': (-15, 0, -40), 'lowerarm01.L': (-40, 0, 0), 'upperarm01.R': (0, 90, -5), 'lowerarm01.R': (92, 0, 0)})},
-          'b': {'orient': STAND, 'bones': M({'upperarm01.L': (-15, 0, -40), 'lowerarm01.L': (-40, 0, 0), 'upperarm01.R': (-30, 90, -5), 'lowerarm01.R': (92, 0, 0),
-                                              'upperleg01.L': (-30, 0, 0), 'lowerleg01.L': (25, 0, 0), 'upperleg01.R': (12, 0, 0)})},
-          'props': ['mat', 'door'], 'yaw': -150, 'pitch': 22, 'g': 'breast.R'},
+ 'pect': {'a': {'orient': STAND, 'bones': M({'upperarm01.L': (-15, 0, -40), 'lowerarm01.L': (-40, 0, 0), 'upperarm01.R': (0, 90, -50), 'lowerarm01.R': (90, 0, 0)})},
+          'b': {'orient': (6, 0, 0), 'bones': M({'upperarm01.L': (-15, 0, -40), 'lowerarm01.L': (-40, 0, 0), 'upperarm01.R': (-38, 90, -50), 'lowerarm01.R': (90, 0, 0),
+                                              'upperleg01.L': (-32, 0, 0), 'lowerleg01.L': (28, 0, 0), 'upperleg01.R': (14, 0, 0)})},
+          'props': ['mat', 'door'], 'pin': 'wrist.R', 'yaw': -112, 'pitch': 30, 'g': ('breast.R', 'shoulder01.R')},
  'trap': {'a': {'orient': STAND, 'bones': M(SIT)}, 'b': {'orient': STAND, 'bones': M(SIT, {'neck01': (6, 0, 22), 'neck02': (4, 0, 14), 'head': (8, 0, 10),
             'upperarm01.R': (10, 0, 80), 'lowerarm01.R': (140, 0, 0), 'upperarm01.L': (0, 0, -70), 'lowerarm01.L': (0, 0, 0)})},
           'props': ['chair'], 'yaw': -88, 'pitch': 4, 'g': ('neck02', 'shoulder01.L'), 'focus': ('neck01', 0.75)},
@@ -126,7 +126,8 @@ def extra_static(kinds, rig, pts):
         w = bone_world(rig, 'wrist.R')
         wood = (0.75, 0.6, 0.45, 1)
         x1 = w.x + 0.06
-        x2 = 2 * bone_world(rig, 'root').x - x1          # el otro lado del marco
+        rx = bone_world(rig, 'root').x
+        x2 = rx - (1 if x1 > rx else -1) * max(abs(x1 - rx), 0.45)          # el otro lado del marco (puerta de ~85 cm o más)
         for x in (x1, x2):
             made.append(box('door', (0.09, 0.09, 2.1), (x, w.y + 0.07, 1.05), wood))
         made.append(box('dintel', (abs(x1 - x2) + 0.09, 0.09, 0.09), ((x1 + x2) / 2, w.y + 0.07, 2.12), wood))
@@ -219,10 +220,21 @@ def plant(rig, objs, ps):
     set_pose(rig, ps)
 
 
+PIN = {}
+
+
 def pose_at(rig, objs, ps, P):
     set_pose(rig, ps)
     if P.get('plant'):
         plant(rig, objs, ps)
+    if P.get('pin'):
+        bpy.context.view_layer.update()
+        w = bone_world(rig, P['pin'])
+        if 'xy' not in ps:
+            if not PIN.get('set'):
+                PIN['xy'] = (w.x, w.y); PIN['set'] = 1
+            ps['xy'] = (PIN['xy'][0] - w.x, PIN['xy'][1] - w.y)
+        rig.location.x += ps['xy'][0]; rig.location.y += ps['xy'][1]
     snap_to_floor(rig, objs)
 
 
@@ -260,6 +272,7 @@ def main():
         R = cam.rotation_euler.to_matrix()
         Rt = R.transposed()
         kinds = P.get('props', [])
+        PIN.clear()
         us, vs = [], []
         pose_at(rig, objs, poses[0], P)
         pts0 = mesh_points(objs)

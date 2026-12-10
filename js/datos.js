@@ -141,7 +141,7 @@ var EX={
   error:'Redondear la espalda o perder los tres puntos de contacto del palo.',
   por:'Enseña a moverte desde la cadera y no desde la lumbar. Es el patrón para agacharte y levantar cosas en el día a día (y con pacientes).'},
  pect:{n:'Elongación de pectoral en la puerta',tipo:'sol',zona:'Pectoral mayor y menor',fig:'pect',
-  pasos:['Antebrazo apoyado en el marco de la puerta, codo a la altura del hombro.','Da un paso adelante con la pierna del mismo lado hasta sentir el estiramiento.','Mantén el mentón adentro y las costillas abajo; no arquees la lumbar.','Respira lento; en cada exhalación avanza un poco.'],
+  pasos:['Antebrazo apoyado en el marco de la puerta, codo a la altura del hombro.','Deja el antebrazo fijo en el marco y da un paso adelante, como atravesando la puerta, hasta sentir el estiramiento en el pecho.','Mantén el mentón adentro y las costillas abajo; no arquees la lumbar.','Respira lento; en cada exhalación avanza un poco.'],
   siente:'Estiramiento en el pecho, sin hormigueo en el brazo.',
   error:'Hormigueo o dolor en el hombro: baja el codo o avanza menos.',
   por:'El pectoral acortado tira los hombros hacia adelante y apaga los músculos de la espalda alta.'},
