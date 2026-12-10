@@ -92,6 +92,11 @@ document.querySelectorAll('.tabbar button').forEach(function(b){b.onclick=functi
 function go(t){TAB=t;document.querySelectorAll('.tabbar button').forEach(function(b){b.setAttribute('aria-selected',b.getAttribute('data-tab')===t)});
   document.querySelectorAll('.screen').forEach(function(s){s.hidden=s.id!=='s-'+t});$('#topTitle').textContent={hoy:'Hoy',plan:'Plan',prog:'Progreso',aj:'Ajustes'}[t];window.scrollTo(0,0);render()}
 window.addEventListener('scroll',function(){$('#topbar').classList.toggle('on',window.scrollY>24)},{passive:true});
+function keep(box,fn){var y=window.scrollY,top=box?box.scrollTop:0,h={};
+  (box||document).querySelectorAll('.levels,.seg').forEach(function(e,i){h[i]=e.scrollLeft});
+  fn();
+  (box||document).querySelectorAll('.levels,.seg').forEach(function(e,i){if(h[i]!=null)e.scrollLeft=h[i]});
+  if(box)box.scrollTop=top;window.scrollTo(0,y)}
 function render(){({hoy:rHoy,plan:rPlan,prog:rProg,aj:rAj})[TAB]()}
 function dose(it){var s=it.s>1?it.s+' × ':'';if(it.n)return s+it.n+(it.t?' × '+it.t+' s':'')+(it.l?' por lado':'');if(it.t>=120)return Math.round(it.t/60)+' min';return s+it.t+' s'+(it.l?' por lado':'')}
 function minutos(L){var s=0;LV[L].r.forEach(function(it){var sets=it.s*(it.l?2:1);s+=sets*((it.n||1)*((it.t||0)+(it.n?3:0)))+sets*20});return Math.round(s/60)}
@@ -145,7 +150,7 @@ function rPlan(){
   h+='</div><div class="legend" style="margin:10px 16px"><span><i style="background:var(--accent)"></i>Activar lo inhibido</span><span><i style="background:var(--warm)"></i>Soltar lo tenso</span></div>';
   h+='<div class="hdr">Cómo funciona</div><div class="card" style="font-size:15px"><p style="margin:0 0 8px"><b>Síndrome cruzado superior:</b> pectoral y trapecio superior tensos; flexores profundos del cuello, trapecio medio e inferior, romboides y serrato inhibidos.</p><p style="margin:0 0 8px"><b>Inferior:</b> psoas y lumbar tensos; glúteo mayor y abdomen inhibidos.</p><p style="margin:0;color:var(--muted)">Cada sesión suelta lo tenso y activa lo inhibido. Los niveles suben la dificultad solo cuando las pruebas muestran que estás listo, para no compensar con los mismos músculos de siempre.</p></div>';
   $('#planBody').innerHTML=h;
-  document.querySelectorAll('.lv').forEach(function(b){b.onclick=function(){PLV=+b.getAttribute('data-l');rPlan()}});
+  document.querySelectorAll('.lv').forEach(function(b){b.onclick=function(){PLV=+b.getAttribute('data-l');keep(null,rPlan)}});
   document.querySelectorAll('[data-x]').forEach(function(b){b.onclick=function(){ficha(LV[PLV].r[+b.getAttribute('data-x')])}});
   if($('#force'))$('#force').onclick=function(){if(confirm('¿Subir al nivel '+(db.lvl+1)+' sin cumplir todos los criterios? Si algo se siente demasiado difícil, puedes volver al anterior desde Ajustes.'))subir()};
 }
@@ -173,7 +178,7 @@ function rProg(){
   db.evals.slice().reverse().forEach(function(e){var t=total(e.r);h+='<div class="rowi"><div class="t"><b style="font-size:16px">'+fdate(e.d)+' · '+t+'/100</b><span>Cuello '+(val(e.r,'neck')==null?'–':val(e.r,'neck')+' s')+' · Puente '+(val(e.r,'bridge')==null?'–':val(e.r,'bridge')+' s')+' · Plancha '+(e.r.plank==null?'–':e.r.plank+' s')+'</span></div><span class="pill '+grado(t)[1]+'">'+grado(t)[0]+'</span></div>'});
   h+='</div><div class="hdr">Sesiones</div><div class="card"><div class="kv"><div><span>Total</span><b>'+db.ses.length+'</b></div><div><span>Últimos 30 días</span><b>'+db.ses.filter(function(s){return dias(s.d)<30}).length+'</b></div></div></div>';
   $('#progBody').innerHTML=h;
-  document.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){PM=b.getAttribute('data-m');rProg()}});
+  document.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){PM=b.getAttribute('data-m');keep(null,rProg)}});
 }
 function delta(d){return '<em class="'+(d>0?'up':d<0?'dn':'eq')+'" style="font-size:20px">'+(d>0?'+':'')+d+'</em>'}
 function chart(k){var T=TESTS[k],pts=db.evals.map(function(e){return {d:e.d,v:val(e.r,k)}}).filter(function(p){return p.v!=null});
@@ -209,7 +214,7 @@ function rAj(){
 /* ---------- Evaluación ---------- */
 var EV,ES,swT=null;
 function openEval(re){
-  EV={re:!!re,d:hoy(),r:{},pain:{neck:0,low:0},flags:[],sit:8};
+  evLast=-1;EV={re:!!re,d:hoy(),r:{},pain:{neck:0,low:0},flags:[],sit:8};
   var steps=['intro','sint'];TORDER.forEach(function(k){steps.push(k)});steps.push('res');
   ES={steps:steps,i:0,side:'L'};
   $('#ovEval').classList.add('open');document.body.classList.add('lock');evDraw();
@@ -219,6 +224,8 @@ $('#evX').onclick=function(){if(ES.steps[ES.i]==='res'||confirm('¿Salir de la e
 $('#evBack').onclick=function(){stopSW();if(ES.i>0){ES.i--;evDraw()}};
 function stopSW(){if(swT){clearInterval(swT);swT=null}}
 var FLAGS=['Dolor que baja por un brazo o una pierna','Hormigueo, adormecimiento o pérdida de fuerza','Golpe o lesión reciente en cuello o espalda','Dolor de noche que no cede con el reposo','Mareos o dolor de cabeza intenso y nuevo'];
+var evLast=-1;
+function evRe(){keep($('#evBody'),evDraw)}
 function evDraw(){
   var k=ES.steps[ES.i],b='',f='',n=ES.steps.length;
   $('#evBar').style.width=(ES.i/(n-1)*100)+'%';$('#evBack').style.visibility=ES.i&&k!=='res'?'visible':'hidden';
@@ -243,11 +250,11 @@ function evDraw(){
     var has=T.lados?(EV.r.bridgeL!=null&&EV.r.bridgeR!=null):EV.r[k]!=null;
     f='<button class="btn press" id="evNext"'+(has?'':' disabled')+'>Siguiente</button><button class="back" id="evSkip" style="align-self:center">No puedo hacerla ahora</button>';
   }
-  $('#evBody').innerHTML=b;$('#evFoot').innerHTML=f;$('#evBody').scrollTop=0;
+  $('#evBody').innerHTML=b;$('#evFoot').innerHTML=f;if(evLast!==ES.i){$('#evBody').scrollTop=0;evLast=ES.i}
   $('#evNext').onclick=evNext;if($('#evSkip'))$('#evSkip').onclick=function(){stopSW();delete EV.r[k];if(k==='bridge'){delete EV.r.bridgeL;delete EV.r.bridgeR}ES.i++;evDraw()};
-  document.querySelectorAll('[data-f]').forEach(function(r){r.onclick=function(){var i=+r.getAttribute('data-f'),p=EV.flags.indexOf(i);if(p>=0)EV.flags.splice(p,1);else EV.flags.push(i);evDraw()}});
-  document.querySelectorAll('[data-o]').forEach(function(r){r.onclick=function(){EV.r[k]=+r.getAttribute('data-o');haptic();evDraw()}});
-  document.querySelectorAll('[data-side]').forEach(function(r){r.onclick=function(){stopSW();ES.side=r.getAttribute('data-side');evDraw()}});
+  document.querySelectorAll('[data-f]').forEach(function(r){r.onclick=function(){var i=+r.getAttribute('data-f'),p=EV.flags.indexOf(i);if(p>=0)EV.flags.splice(p,1);else EV.flags.push(i);evRe()}});
+  document.querySelectorAll('[data-o]').forEach(function(r){r.onclick=function(){EV.r[k]=+r.getAttribute('data-o');haptic();evRe()}});
+  document.querySelectorAll('[data-side]').forEach(function(r){r.onclick=function(){stopSW();ES.side=r.getAttribute('data-side');evRe()}});
   document.querySelectorAll('.stepper').forEach(function(s){var id=s.getAttribute('data-id'),st=+s.getAttribute('data-step'),mx=+s.getAttribute('data-max');
     s.querySelectorAll('button').forEach(function(btn){btn.onclick=function(){var o=s.querySelector('output'),v=Math.max(0,Math.min(mx,+o.getAttribute('data-v')+(btn.getAttribute('data-d')==='+'?st:-st)));v=Math.round(v*10)/10;o.setAttribute('data-v',v);o.textContent=fnum(v);setStep(id,v);haptic(5)}})});
   if($('#swS')){var T2=TESTS[k],kk=T2.lados?'bridge'+ES.side:k;
@@ -256,9 +263,9 @@ function evDraw(){
       swT=setInterval(function(){$('#clk').textContent=fnum(Math.floor((performance.now()-t0)/100)/10)},100)};
     var up=function(){if(!on)return;on=false;stopSW();btn.classList.remove('on');var v=Math.round((performance.now()-t0)/1000);
       if(v<1){$('#hbTxt').textContent='Mantén presionado';$('#clk').textContent=fnum(EV.r[kk]||0);return}
-      EV.r[kk]=v;beep(660);haptic(20);if(T2.lados&&EV.r[ES.side==='L'?'bridgeR':'bridgeL']==null)ES.side=ES.side==='L'?'R':'L';evDraw()};
+      EV.r[kk]=v;beep(660);haptic(20);if(T2.lados&&EV.r[ES.side==='L'?'bridgeR':'bridgeL']==null)ES.side=ES.side==='L'?'R':'L';evRe()};
     btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('contextmenu',function(e){e.preventDefault()});
-    $('#swR').onclick=function(){stopSW();delete EV.r[kk];evDraw()}}
+    $('#swR').onclick=function(){stopSW();delete EV.r[kk];evRe()}}
 }
 function stepper(lbl,id,v,st,mx){return '<div style="text-align:center;margin-top:12px"><div style="font-weight:600;font-size:15px">'+lbl+'</div><div class="stepper" data-id="'+id+'" data-step="'+(st||1)+'" data-max="'+(mx||(id==='hs'?16:10))+'"><button data-d="-" aria-label="Menos">'+ic('minus')+'</button><output data-v="'+v+'">'+fnum(v)+'</output><button data-d="+" aria-label="Más">'+ic('plus')+'</button></div></div>'}
 function setStep(id,v){if(id==='pn')EV.pain.neck=v;else if(id==='pl')EV.pain.low=v;else if(id==='hs')EV.sit=v;else if(id==='nv'){EV.r[ES.steps[ES.i]]=v;$('#evNext').disabled=false}}
