@@ -238,7 +238,7 @@ function evDraw(){
     else if(T.tipo==='num')b+=stepper('Distancia en '+T.u,'nv',EV.r[k]==null?0:EV.r[k],T.step,T.max);
     else{var key=T.lados?'bridge'+ES.side:k;
       if(T.lados)b+='<div class="seg">'+['L','R'].map(function(s){return '<button aria-pressed="'+(ES.side===s)+'" data-side="'+s+'">'+(s==='L'?'Izquierda':'Derecha')+(EV.r['bridge'+s]!=null?' · '+EV.r['bridge'+s]+' s':'')+'</button>'}).join('')+'</div>';
-      b+='<div class="sw"><div class="clock num" id="clk">'+(EV.r[key]||0)+',0</div><div class="rbtns"><button class="rb gray press" id="swR">Borrar</button><button class="rb go press" id="swS">Iniciar</button></div></div>'}
+      b+='<div class="sw"><div class="clock num" id="clk">'+fnum(EV.r[key]||0)+'</div><button class="holdbtn" id="swS" aria-label="Mantén presionado mientras haces la prueba"><span id="hbTxt">Mantén presionado</span><small>y suelta cuando termine la prueba</small></button><button class="back" id="swR">Borrar</button></div>'}
     b+='<p class="foot" style="margin:10px 0 16px">'+T.ref+'</p></div>';
     var has=T.lados?(EV.r.bridgeL!=null&&EV.r.bridgeR!=null):EV.r[k]!=null;
     f='<button class="btn press" id="evNext"'+(has?'':' disabled')+'>Siguiente</button><button class="back" id="evSkip" style="align-self:center">No puedo hacerla ahora</button>';
@@ -251,10 +251,13 @@ function evDraw(){
   document.querySelectorAll('.stepper').forEach(function(s){var id=s.getAttribute('data-id'),st=+s.getAttribute('data-step'),mx=+s.getAttribute('data-max');
     s.querySelectorAll('button').forEach(function(btn){btn.onclick=function(){var o=s.querySelector('output'),v=Math.max(0,Math.min(mx,+o.getAttribute('data-v')+(btn.getAttribute('data-d')==='+'?st:-st)));v=Math.round(v*10)/10;o.setAttribute('data-v',v);o.textContent=fnum(v);setStep(id,v);haptic(5)}})});
   if($('#swS')){var T2=TESTS[k],kk=T2.lados?'bridge'+ES.side:k;
-    $('#swS').onclick=function(){if(swT){stopSW();var v=Math.round(parseFloat($('#clk').textContent.replace(',','.')));EV.r[kk]=v;beep(660);haptic(20);
-        if(T2.lados&&EV.r[ES.side==='L'?'bridgeR':'bridgeL']==null)ES.side=ES.side==='L'?'R':'L';evDraw();return}
-      var t0=performance.now();beep(880,.12);this.textContent='Detener';this.className='rb stop press';
+    var btn=$('#swS'),t0=0,on=false;
+    var down=function(e){e.preventDefault();if(on)return;on=true;try{btn.setPointerCapture(e.pointerId)}catch(x){}t0=performance.now();btn.classList.add('on');$('#hbTxt').textContent='Midiendo…';beep(880,.12);haptic(15);
       swT=setInterval(function(){$('#clk').textContent=fnum(Math.floor((performance.now()-t0)/100)/10)},100)};
+    var up=function(){if(!on)return;on=false;stopSW();btn.classList.remove('on');var v=Math.round((performance.now()-t0)/1000);
+      if(v<1){$('#hbTxt').textContent='Mantén presionado';$('#clk').textContent=fnum(EV.r[kk]||0);return}
+      EV.r[kk]=v;beep(660);haptic(20);if(T2.lados&&EV.r[ES.side==='L'?'bridgeR':'bridgeL']==null)ES.side=ES.side==='L'?'R':'L';evDraw()};
+    btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('contextmenu',function(e){e.preventDefault()});
     $('#swR').onclick=function(){stopSW();delete EV.r[kk];evDraw()}}
 }
 function stepper(lbl,id,v,st,mx){return '<div style="text-align:center;margin-top:12px"><div style="font-weight:600;font-size:15px">'+lbl+'</div><div class="stepper" data-id="'+id+'" data-step="'+(st||1)+'" data-max="'+(mx||(id==='hs'?16:10))+'"><button data-d="-" aria-label="Menos">'+ic('minus')+'</button><output data-v="'+v+'">'+fnum(v)+'</output><button data-d="+" aria-label="Más">'+ic('plus')+'</button></div></div>'}
