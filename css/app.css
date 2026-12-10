@@ -339,3 +339,7 @@ button,[role=button]{touch-action:manipulation}
 .stage.img .bring .ph{font-size:20px}
 .stage.img .cue{font-size:15px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Postura: brillo del músculo que trabaja (verde = activar, naranjo = soltar) */
+.f3d{background:#E9EEED}
+.f3dthumb{background-color:#E9EEED}
+.f3d .glow{background:radial-gradient(circle,rgba(var(--gc),.95) 0,rgba(var(--gc),.45) 32%,rgba(var(--gc),0) 66%);width:20%}
