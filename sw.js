@@ -1,6 +1,6 @@
 // Guarda la app para que abra sin internet. Sube VERSION cuando cambies archivos.
-const VERSION = 'pyr-v7';
-const FILES = ['./', './index.html', './manifest.webmanifest', './css/app.css?v=6', './js/f3d.js?v=6', './js/datos.js?v=6', './js/app.js?v=6', './icons/icon-192.png', './icons/apple-touch-icon.png',
+const VERSION = 'pyr-v8';
+const FILES = ['./', './index.html', './manifest.webmanifest', './css/app.css?v=7', './js/f3d.js?v=7', './js/datos.js?v=7', './js/app.js?v=7', './icons/icon-192.png', './icons/apple-touch-icon.png',
   './figs/almeja_h.webp', './figs/birddog_h.webp', './figs/chin_h.webp', './figs/chinlift_h.webp', './figs/deadbug_h.webp', './figs/facepull_h.webp', './figs/foam_h.webp', './figs/gato_h.webp', './figs/lateral_h.webp', './figs/nino_h.webp', './figs/pared_h.webp', './figs/pared_test_h.webp', './figs/pecmin_h.webp', './figs/pect_h.webp', './figs/plancha_h.webp', './figs/psoas_h.webp', './figs/puente1_h.webp', './figs/puente_h.webp', './figs/remo_h.webp', './figs/resp90_h.webp', './figs/resp_h.webp', './figs/rumano_h.webp', './figs/sentado_h.webp', './figs/serrato_h.webp', './figs/serratoq_h.webp', './figs/thomas_h.webp', './figs/trap_h.webp', './figs/ytw_h.webp'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {

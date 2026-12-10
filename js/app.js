@@ -51,7 +51,7 @@ function set3d(el,t){var id=el.getAttribute('data-id'),m=F3D[id].h,n=m.n,x=Math.
 function photo(k,tag){if(F3D[k])return f3dHTML(k,'loop3',tag);var o=FIGS[k];if(!o)return '';return '<div class="photo fig figloop" data-k="'+k+'"><svg viewBox="0 0 240 160" xmlns="http://www.w3.org/2000/svg">'+figLive(o,0)+'</svg>'+(tag?'<span class="tag">'+tag+'</span>':'')+'</div>'}
 function thumb(k){if(F3D[k]){var m=F3D[k].h;return '<span class="thumb f3dthumb" style="background-image:url(figs/'+k+'_h.webp);background-size:'+(m.n*100)+'% 100%;background-position:'+(m.n>1?'100%':'0')+' 0"></span>'}var o=FIGS[k];return '<span class="thumb fig"><svg viewBox="0 0 240 160">'+figLive(o,1)+'</svg></span>'}
 var T0=performance.now(),REDUCE=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-function loopT(){var ph=((performance.now()-T0)/1000)%4.6;return ph<.9?0:ph<2.1?easeIO((ph-.9)/1.2):ph<3.4?1:1-easeIO((ph-3.4)/1.2)}
+function loopT(){var ph=((performance.now()-T0)/1000)%6.4;return ph<1?0:ph<3?easeIO((ph-1)/2):ph<4.4?1:1-easeIO((ph-4.4)/2)}
 (function tick(){var t=REDUCE?1:loopT(),key=Math.round(t*120);
   var a=document.getElementsByClassName('figloop');for(var i=0;i<a.length;i++){var el=a[i];if(!el.offsetParent||el._k===key)continue;var o=FIGS[el.getAttribute('data-k')],svg=el.querySelector('svg');if(o&&svg){svg.innerHTML=figLive(o,t);el._k=key}}
   var c=document.getElementsByClassName('loop3');for(var q=0;q<c.length;q++){var e=c[q];if(!e.offsetParent||e._k===key)continue;set3d(e,t);e._k=key}

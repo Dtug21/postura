@@ -81,7 +81,7 @@ var EX={
   error:'Subir los hombros a las orejas o levantar la cabeza.',
   por:'Es el ejercicio clave para el trapecio inferior, medio y los romboides, los inhibidos del síndrome cruzado superior.'},
  serrato:{n:'Flexión en la pared con empuje final',tipo:'act',zona:'Serrato mayor',fig:'serrato',
-  pasos:['Manos en la pared a la altura de los hombros, cuerpo en tabla.','Haz una flexión en la pared.','Al estirar los codos, sigue empujando: separa las escápulas y aleja el pecho de la pared.','Vuelve sin hundir el pecho.'],
+  pasos:['De pie a un paso largo de la pared, inclínate y apoya las manos a la altura de los hombros. Cuerpo recto como tabla, brazos estirados.','Dobla los codos y acerca el pecho a la pared (flexión).','Estira los codos para volver.','Al terminar de estirar, sigue empujando la pared: las escápulas se separan y la espalda alta se redondea un poco. Ese empuje final es el ejercicio.'],
   siente:'El costado de las costillas, bajo la axila.',
   error:'Encoger los hombros al empujar.',
   por:'El serrato pega la escápula a las costillas. Si está débil, el hombro se va adelante y el trapecio de arriba compensa.'},
