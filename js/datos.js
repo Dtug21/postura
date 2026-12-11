@@ -228,3 +228,31 @@ var CRIT=[null,
 
 /* Pausa activa de 2 minutos para el trabajo */
 var PAUSA=[{id:'chin',txt:'5 retracciones de mentón de pie, 3 s cada una'},{id:'pared',txt:'5 retracciones de escápulas: atrás y abajo'},{id:'pect',txt:'30 s de pectoral (manos entrelazadas atrás o en un marco)'},{id:'resp',txt:'3 respiraciones lentas: 4 s inhalar, 6 s exhalar'}];
+
+/* Qué hacer en cada momento de la animación: [inicio, mientras se mueve, posición final, al volver] */
+var FASES={
+ chin:['Acostado, nuca larga y relajada','Mete el mentón, como haciendo papada','Sostén: la nuca no se despega','Suelta lento'],
+ chinlift:['Mentón metido','Despega la cabeza 1–2 cm sin soltar el mentón','Sostén con la mirada al techo','Baja apoyando la nuca'],
+ resp:['Una mano en el pecho, otra en el abdomen','Inhala: se abren abdomen y costillas','La mano del pecho casi no se mueve','Exhala lento: todo vuelve a bajar'],
+ resp90:['Pies en la pared, caderas y rodillas a 90°','Inhala hacia la espalda y los costados','Talones presionan suave la pared','Exhala largo y aprieta el abdomen bajo'],
+ pared:['Espalda, cabeza y brazos pegados a la pared (W)','Desliza los brazos hacia arriba sin despegarlos','Arriba en Y, costillas abajo','Baja juntando las escápulas'],
+ ytw:['Boca abajo, frente apoyada','Despega los brazos del suelo','Escápulas atrás y abajo','Baja lento'],
+ serrato:['Manos en la pared, cuerpo recto como tabla','Dobla los codos y vuelve a estirarlos','Al final, empuja: separa las escápulas','Suelta el empuje y repite'],
+ serratoq:['Cuatro apoyos, brazos rectos','Empuja el suelo: sube la espalda alta','Escápulas separadas, codos rectos','Deja bajar el pecho entre las escápulas'],
+ remo:['Brazos estirados, banda tensa','Tira llevando los codos atrás','Junta las escápulas','Vuelve lento'],
+ facepull:['Banda alta, brazos estirados','Tira hacia la cara con los codos altos','Manos junto a las orejas','Vuelve lento'],
+ puente:['Pies apoyados, rodillas dobladas','Aprieta los glúteos y sube la cadera','Hombros, cadera y rodillas en línea','Baja vértebra por vértebra'],
+ puente1:['Una pierna estirada al aire','Empuja con el talón de apoyo y sube','La pelvis no se cae hacia un lado','Baja controlando'],
+ deadbug:['Brazos al techo, rodillas a 90°','Estira un brazo y la pierna contraria','La lumbar sigue pegada al suelo','Vuelve y cambia de lado'],
+ birddog:['Cuatro apoyos, espalda neutra','Estira un brazo y la pierna contraria','Sostén sin girar la cadera','Vuelve y cambia de lado'],
+ plancha:['Codos bajo los hombros, antebrazos apoyados','Cuerpo en línea, glúteos apretados','Sostén respirando','Sin hundir ni subir la cadera'],
+ lateral:['De lado, codo bajo el hombro','Sube la cadera','Cuerpo en línea recta','Baja lento'],
+ almeja:['De lado, rodillas dobladas, pies juntos','Abre la rodilla de arriba','Pies juntos y pelvis quieta','Cierra lento'],
+ rumano:['De pie, rodillas un poco dobladas','Lleva la cadera atrás con la espalda recta','El peso baja pegado a las piernas','Sube apretando los glúteos'],
+ pect:['Antebrazo en el marco, codo a la altura del hombro','Da un paso adelante; el brazo queda fijo','Siente el estiramiento en el pecho','Vuelve atrás'],
+ trap:['Sentado, una mano sujeta la silla','Lleva la oreja hacia el hombro','La otra mano solo acompaña','Vuelve al centro'],
+ psoas:['Una rodilla atrás apoyada, tronco recto','Aprieta el glúteo de atrás y lleva la cadera adelante','Siente el frente de la cadera','Vuelve sin arquear la espalda'],
+ nino:['Cuatro apoyos','Lleva la cadera hacia los talones','Frente y brazos al suelo: respira','Vuelve a cuatro apoyos'],
+ gato:['Gato: espalda redonda, mentón adentro','Pasa lento al otro extremo','Vaca: espalda arqueada, pecho adelante','Vuelve a redondear'],
+ foam:['Rodillo bajo la espalda alta, manos tras la cabeza','Extiende la espalda sobre el rodillo','Sostén y respira','Vuelve sin arquear la lumbar']
+};

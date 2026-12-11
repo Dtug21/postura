@@ -1,16 +1,20 @@
 """Figuras 3D de Postura y Respiración (Blender + MPFB, persona CC0). Base: generador de Piso Pélvico.
 Uso:  blender -b --python tools/render_postura.py -- <carpeta_salida> h [ids...]
-      FRAMES=3 para una revisión rápida (inicio, mitad y final).
+      25 cuadros por defecto; FRAMES=3 para una revisión rápida (inicio, mitad y final).
 Cada pose: a (inicio), m (intermedia, opcional), b (final), props, yaw/pitch de cámara,
 g = hueso (o tupla de huesos, se promedia) donde va el brillo del músculo que trabaja.
 Ojo con la columna del esqueleto: spine05 y spine04 = lumbar, spine03 = transición, spine02 y spine01 = dorsal (espalda alta)."""
 import os
-os.environ.setdefault('FRAMES', '17')
+os.environ.setdefault('FRAMES', '25')
 _base = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'render_base.py')
 exec(compile(open(_base, encoding='utf-8').read(), _base, 'exec'))
 
-LIE = M(AD, KB)
-Q2 = M(QUAD, both('upperleg01', -76), both('lowerleg01', 100), both('foot', 40), both('upperarm01', 80, 0, -6))   # cuatro apoyos, manos y rodillas al suelo
+AD = {'upperarm01.L': (-12, 0, -34), 'upperarm01.R': (-12, 0, 34), 'lowerarm01.L': (-30, 0, 0), 'lowerarm01.R': (-30, 0, 0)}   # brazos a los lados, manos sin meterse en los muslos
+SUPA = M(both('upperarm01', -40, 0, -30), both('lowerarm01', 0))   # boca arriba: brazos estirados y apoyados en el suelo junto al cuerpo
+LIE = M(SUPA, KB)
+WALLW = {'wrist.R': (0, 0, 80), 'wrist.L': (0, 0, -80)}   # palmas planas contra la pared
+FLOORW = both('wrist', 70)                                # palmas planas en el suelo
+Q2 = M(QUAD, both('upperleg01', -76), both('lowerleg01', 100), both('foot', 40), both('upperarm01', 80, 0, -6), both('wrist', 70))   # cuatro apoyos, manos y rodillas al suelo
 QT = -14
 
 
@@ -34,8 +38,8 @@ POSES = {
               'props': ['mat'], 'yaw': -4, 'pitch': 4, 'g': 'neck02', 'focus': ('neck02', 0.45)},
  # --- Respiración ---
  'resp': {'a': {'orient': SUP, 'bones': M(KB, HANDS_BODY)}, 'b': {'orient': SUP, 'bones': M(KB, HANDS_BODY, sp(0, -3, -5, -3, 0))},
-          'props': ['mat'], 'yaw': -10, 'pitch': 12, 'g': 'spine03'},
- 'resp90': {'a': {'orient': SUP, 'bones': M(TABLE, HANDS_BODY)}, 'b': {'orient': SUP, 'bones': M(TABLE, HANDS_BODY, sp(0, -3, -5, -3, 0))},
+          'props': ['mat'], 'yaw': -10, 'pitch': 12, 'g': 'spine03', 'touch': {'wrist.L': ('spine02', 0.03), 'wrist.R': ('spine04', 0.03)}},
+ 'resp90': {'a': {'orient': SUP, 'bones': M(TABLE, SUPA)}, 'b': {'orient': SUP, 'bones': M(TABLE, SUPA, sp(0, -3, -5, -3, 0))},
             'props': ['mat', 'wall_feet'], 'yaw': -6, 'pitch': 14, 'g': 'spine03'},
  'sentado': {'a': {'orient': STAND, 'bones': M(SIT, both('lowerarm01', 40))}, 'props': ['chair'], 'yaw': -14, 'g': 'spine03'},
  # --- Escápulas ---
@@ -44,34 +48,34 @@ POSES = {
  'ytw': {'a': {'orient': PRO, 'bones': M(both('upperarm01', 160, 0, -35), STR)},
          'b': {'orient': PRO, 'bones': M(both('upperarm01', 186, 0, -35), STR, sp(0, 0, -3, -4, -4), {'neck01': (-4, 0, 0)})},
          'props': ['mat'], 'yaw': -12, 'pitch': 8, 'g': 'spine01'},
- 'serrato': {'a': {'orient': (22, 0, 0), 'bones': M(both('upperarm01', 66, 0, -28), STR)},
-             'm': {'orient': (30, 0, 0), 'bones': M(both('upperarm01', 40, 0, -40), both('lowerarm01', 105))},
-             'b': {'orient': (22, 0, 0), 'bones': M(both('upperarm01', 70, 0, -26), STR, sp(0, 0, 4, 9, 8))},
-             'props': ['mat', 'wall_hands'], 'yaw': 30, 'pitch': 10, 'g': 'breast.R'},
+ 'serrato': {'a': {'orient': (22, 0, 0), 'bones': M(both('upperarm01', 66, 0, -28), STR, WALLW)},
+             'm': {'orient': (36, 0, 0), 'bones': M(both('upperarm01', 40, 0, -40), both('lowerarm01', 105), WALLW)},
+             'b': {'orient': (22, 0, 0), 'bones': M(both('upperarm01', 70, 0, -26), STR, sp(0, 0, 4, 9, 8), WALLW)},
+             'props': ['mat', 'wall_hands'], 'yaw': 30, 'pitch': 10, 'g': 'breast.R', 'ik': ['wrist.L', 'wrist.R']},
  'serratoq': {'a': {'orient': PRO, 'tilt': QT, 'bones': M(Q2, sp(0, 0, -2, -4, -4), both('upperarm01', 70, 0, -6))},
               'b': {'orient': PRO, 'tilt': QT, 'bones': M(Q2, sp(0, 0, 5, 10, 10), both('upperarm01', 105, 0, -6))},
-              'props': ['mat'], 'yaw': -6, 'g': 'breast.L', 'plant': 1},
- 'remo': {'a': {'orient': STAND, 'bones': M(both('upperarm01', 80, 0, -8), STR)}, 'b': {'orient': STAND, 'bones': M(both('upperarm01', -25, 0, -22), both('lowerarm01', 100))},
+              'props': ['mat'], 'yaw': -6, 'g': 'breast.L', 'plant': 1, 'ik': ['wrist.L', 'wrist.R']},
+ 'remo': {'a': {'orient': STAND, 'bones': M(both('upperarm01', 80, 0, -8), STR)}, 'b': {'orient': STAND, 'bones': M(both('upperarm01', -15, 0, -30), both('lowerarm01', 95))},
           'props': ['mat', 'band_mid'], 'yaw': 32, 'g': 'spine01'},
- 'facepull': {'a': {'orient': STAND, 'bones': M(both('upperarm01', 100, 0, -8), STR)}, 'b': {'orient': STAND, 'bones': M(both('upperarm01', 40, 60, 40), both('lowerarm01', 110))},
+ 'facepull': {'a': {'orient': STAND, 'bones': M(both('upperarm01', 100, 0, -8), STR)}, 'b': {'orient': STAND, 'bones': M(both('upperarm01', 10, 40, 85), both('lowerarm01', 75))},
               'props': ['mat', 'band_high'], 'yaw': 32, 'g': 'spine01'},
  # --- Glúteo y abdomen ---
- 'puente': {'a': {'orient': SUP, 'bones': LIE}, 'b': {'orient': (-116, 0, 0), 'bones': M(AD, both('upperleg01', -2), both('lowerleg01', 112))},
-            'props': ['mat'], 'g': 'pelvis.L'},
+ 'puente': {'a': {'orient': SUP, 'bones': LIE}, 'b': {'orient': (-116, 0, 0), 'bones': M(SUPA, both('upperleg01', -2), both('lowerleg01', 112))},
+            'props': ['mat'], 'g': 'pelvis.L', 'ik': ['foot.L', 'foot.R']},
  'puente1': {'a': {'orient': SUP, 'bones': M(LIE, {'upperleg01.L': (-80, 0, 0), 'lowerleg01.L': (8, 0, 0)})},
-             'b': {'orient': (-114, 0, 0), 'bones': M(AD, {'upperleg01.R': (-4, 0, 0), 'lowerleg01.R': (112, 0, 0), 'upperleg01.L': (-6, 0, 0), 'lowerleg01.L': (2, 0, 0)})},
-             'props': ['mat'], 'g': 'pelvis.R'},
+             'b': {'orient': (-114, 0, 0), 'bones': M(SUPA, {'upperleg01.R': (-4, 0, 0), 'lowerleg01.R': (112, 0, 0), 'upperleg01.L': (-6, 0, 0), 'lowerleg01.L': (2, 0, 0)})},
+             'props': ['mat'], 'g': 'pelvis.R', 'ik': ['foot.R']},
  'deadbug': {'a': {'orient': SUP, 'bones': M(TABLE, both('upperarm01', 92, 0, -8), STR)},
              'b': {'orient': SUP, 'bones': M(TABLE, both('upperarm01', 92, 0, -8), STR, {'upperleg01.L': (-12, 0, 0), 'lowerleg01.L': (4, 0, 0), 'upperarm01.R': (172, 0, 8)})},
              'props': ['mat'], 'g': 'spine04'},
  'birddog': {'a': {'orient': PRO, 'tilt': QT, 'bones': Q2},
-             'b': {'orient': PRO, 'tilt': QT, 'bones': M(Q2, {'upperleg01.L': (16, 0, 0), 'lowerleg01.L': (2, 0, 0), 'foot.L': (0, 0, 0), 'upperarm01.R': (158, 0, 6)})},
-             'props': ['mat'], 'yaw': -14, 'g': 'pelvis.L', 'plant': 1},
- 'plancha': {'a': {'orient': (82, 0, 0), 'bones': M(both('upperarm01', 88, 0, -10), both('lowerarm01', 92), {'neck01': (-12, 0, 0)})},
-             'b': {'orient': (82, 0, 0), 'bones': M(both('upperarm01', 88, 0, -10), both('lowerarm01', 92), {'neck01': (-12, 0, 0)}, sp(-2, -2, 0, 0, 0))},
+             'b': {'orient': PRO, 'tilt': QT, 'bones': M(Q2, {'upperleg01.L': (16, 0, 0), 'lowerleg01.L': (2, 0, 0), 'foot.L': (0, 0, 0), 'upperarm01.R': (158, 0, -8), 'lowerarm01.R': (0, 0, 0), 'wrist.R': (0, 0, 0)})},
+             'props': ['mat'], 'yaw': -14, 'g': 'pelvis.L', 'plant': 1, 'ik': ['wrist.L']},
+ 'plancha': {'a': {'orient': PRO, 'tilt': -13, 'bones': M(both('upperarm01', 75, 8, -44), both('lowerarm01', 42), {'neck01': (-12, 0, 0)})},   # ángulos calculados: codo bajo el hombro, antebrazos paralelos en el suelo
+             'b': {'orient': PRO, 'tilt': -13, 'bones': M(both('upperarm01', 75, 8, -44), both('lowerarm01', 42), {'neck01': (-12, 0, 0)}, sp(-3, -2, 0, 0, 0))},
              'props': ['mat'], 'yaw': -10, 'g': 'spine04'},
- 'lateral': {'a': {'orient': SIDE, 'bones': M(both('upperleg01', 0, 0, 6), {'upperarm01.L': (0, 0, 42), 'lowerarm01.L': (95, 0, 0), 'upperarm01.R': (-15, 0, 40), 'lowerarm01.R': (-40, 0, 0)})},
-             'b': {'orient': SIDE, 'tilt': 20, 'bones': M(both('upperleg01', 0, 0, 6), {'upperarm01.L': (0, 0, 62), 'lowerarm01.L': (95, 0, 0), 'upperarm01.R': (-15, 0, 40), 'lowerarm01.R': (-40, 0, 0)})},
+ 'lateral': {'a': {'orient': SIDE, 'bones': M(both('upperleg01', 0, 0, 6), {'upperarm01.L': (0, 0, 42), 'lowerarm01.L': (95, 0, 0), 'upperarm01.R': (-15, 0, 30), 'lowerarm01.R': (-40, 0, 0)})},
+             'b': {'orient': SIDE, 'tilt': 20, 'bones': M(both('upperleg01', 0, 0, 6), {'upperarm01.L': (0, 0, 62), 'lowerarm01.L': (95, 0, 0), 'upperarm01.R': (-15, 0, 30), 'lowerarm01.R': (-40, 0, 0)})},
              'props': ['mat'], 'pitch': 14, 'g': 'spine04'},
  'almeja': {'a': {'orient': SIDE, 'bones': M(AD, both('upperleg01', -50), both('lowerleg01', 85))},
             'b': {'orient': SIDE, 'bones': M(AD, both('upperleg01', -50), both('lowerleg01', 85), {'upperleg01.R': (-50, 38, 0)})}, 'props': ['mat'], 'pitch': 30, 'g': 'pelvis.R'},
@@ -79,30 +83,30 @@ POSES = {
             'b': {'orient': (58, 0, 0), 'bones': M(both('upperarm01', 58, 0, -48), STR, both('upperleg01', -58), both('lowerleg01', 16))},
             'props': ['db2', 'mat'], 'yaw': -14, 'g': 'pelvis.L'},
  # --- Soltar ---
- 'pect': {'a': {'orient': STAND, 'bones': M({'upperarm01.L': (-15, 0, -40), 'lowerarm01.L': (-40, 0, 0), 'upperarm01.R': (0, 90, -50), 'lowerarm01.R': (90, 0, 0)})},
-          'b': {'orient': (6, 0, 0), 'bones': M({'upperarm01.L': (-15, 0, -40), 'lowerarm01.L': (-40, 0, 0), 'upperarm01.R': (-38, 90, -50), 'lowerarm01.R': (90, 0, 0),
+ 'pect': {'a': {'orient': STAND, 'bones': M({'upperarm01.L': (-12, 0, -34), 'lowerarm01.L': (-30, 0, 0), 'upperarm01.R': (0, 90, -50), 'lowerarm01.R': (90, 0, 0)})},
+          'b': {'orient': (6, 0, 0), 'bones': M({'upperarm01.L': (-12, 0, -34), 'lowerarm01.L': (-30, 0, 0), 'upperarm01.R': (-38, 90, -50), 'lowerarm01.R': (90, 0, 0),
                                               'upperleg01.L': (-32, 0, 0), 'lowerleg01.L': (28, 0, 0), 'upperleg01.R': (14, 0, 0)})},
           'props': ['mat', 'door'], 'pin': 'wrist.R', 'yaw': -112, 'pitch': 30, 'g': ('breast.R', 'shoulder01.R')},
  'trap': {'a': {'orient': STAND, 'bones': M(SIT)}, 'b': {'orient': STAND, 'bones': M(SIT, {'neck01': (6, 0, 22), 'neck02': (4, 0, 14), 'head': (8, 0, 10),
-            'upperarm01.R': (10, 0, 80), 'lowerarm01.R': (140, 0, 0), 'upperarm01.L': (0, 0, -70), 'lowerarm01.L': (0, 0, 0)})},
+            'upperarm01.R': (10, 0, 70), 'lowerarm01.R': (115, 0, 0), 'upperarm01.L': (10, 0, -55), 'lowerarm01.L': (0, 0, 0)})},
           'props': ['chair'], 'yaw': -88, 'pitch': 4, 'g': ('neck02', 'shoulder01.L'), 'focus': ('neck01', 0.75)},
  'psoas': {'a': {'orient': STAND, 'bones': M(AD, {'upperleg01.R': (-88, 0, 0), 'lowerleg01.R': (88, 0, 0), 'upperleg01.L': (2, 0, 0), 'lowerleg01.L': (92, 0, 0)})},
            'b': {'orient': STAND, 'bones': M(AD, {'upperleg01.R': (-72, 0, 0), 'lowerleg01.R': (76, 0, 0), 'upperleg01.L': (20, 0, 0), 'lowerleg01.L': (92, 0, 0), 'spine05': (-3, 0, 0)})},
-           'props': ['mat'], 'yaw': -6, 'g': 'upperleg01.L'},
- 'nino': {'a': {'orient': PRO, 'tilt': -6, 'bones': M(both('upperleg01', -100), both('lowerleg01', 120), both('upperarm01', 135, 0, -12), STR, sp(2, 3, 4, 3, 1))},
-          'b': {'orient': PRO, 'tilt': -6, 'bones': M(both('upperleg01', -135), both('lowerleg01', 160), both('upperarm01', 150, 0, -12), STR, sp(8, 10, 12, 8, 2), {'neck01': (10, 0, 0)})},
-          'props': ['mat'], 'yaw': -10, 'g': 'spine04', 'plant': 1},
+           'props': ['mat'], 'yaw': -6, 'g': 'upperleg01.L', 'ik': ['foot.L', 'foot.R']},
+ 'nino': {'a': {'orient': PRO, 'tilt': -6, 'bones': M(both('upperleg01', -100), both('lowerleg01', 120), both('upperarm01', 135, 0, -18), STR, sp(2, 3, 4, 3, 1))},
+          'b': {'orient': PRO, 'tilt': -6, 'bones': M(both('upperleg01', -135), both('lowerleg01', 160), both('upperarm01', 150, 0, -18), STR, sp(8, 10, 12, 8, 2), {'neck01': (10, 0, 0)})},
+          'props': ['mat'], 'yaw': -10, 'g': 'spine04', 'plant': 1, 'ik': ['wrist.L', 'wrist.R']},
  'gato': {'a': {'orient': PRO, 'tilt': QT, 'bones': M(Q2, sp(4, 6, 8, 7, 4), both('upperarm01', 98, 0, -6), {'neck01': (18, 0, 0), 'head': (10, 0, 0)})},
           'b': {'orient': PRO, 'tilt': QT, 'bones': M(Q2, sp(-6, -9, -9, -6, -2), both('upperarm01', 52, 0, -6), {'neck01': (-16, 0, 0), 'head': (-8, 0, 0)})},
-          'props': ['mat'], 'yaw': -6, 'plant': 1},
- 'foam': {'a': {'orient': SUP, 'tilt': 5, 'bones': M(KB, both('upperarm01', 150, 0, -25), both('lowerarm01', 130), sp(0, 0, 2, 6, 6))},
-          'b': {'orient': SUP, 'tilt': 5, 'bones': M(KB, both('upperarm01', 150, 0, -25), both('lowerarm01', 130), sp(0, 0, -4, -14, -12))},
-          'props': ['mat', 'roller'], 'yaw': -8, 'g': 'spine02'},
+          'props': ['mat'], 'yaw': -6, 'plant': 1, 'ik': ['wrist.L', 'wrist.R']},
+ 'foam': {'a': {'orient': SUP, 'tilt': 5, 'bones': M(KB, both('upperarm01', 145, 0, -45), both('lowerarm01', 105), sp(0, 0, 2, 6, 6))},
+          'b': {'orient': SUP, 'tilt': 5, 'bones': M(KB, both('upperarm01', 145, 0, -45), both('lowerarm01', 105), sp(0, 0, -4, -14, -12))},
+          'props': ['mat', 'roller'], 'yaw': -8, 'g': 'spine02', 'ik': ['foot.L', 'foot.R']},
  # --- Pruebas ---
  'pared_test': {'a': {'orient': STAND, 'bones': AD}, 'props': ['mat', 'wall_back'], 'yaw': -4, 'g': 'neck02'},
  'thomas': {'a': {'orient': SUP, 'bones': M(AD, {'upperleg01.R': (-125, 0, 0), 'lowerleg01.R': (130, 0, 0), 'upperleg01.L': (14, 0, 0), 'lowerleg01.L': (80, 0, 0)}, both('upperarm01', 62, 0, -22), both('lowerarm01', 58))},
             'props': ['table'], 'yaw': -4, 'g': 'upperleg01.L'},
- 'pecmin': {'a': {'orient': SUP, 'bones': AD}, 'props': ['mat'], 'yaw': -4, 'pitch': 4, 'g': 'shoulder01.L', 'focus': ('neck01', 0.7)},
+ 'pecmin': {'a': {'orient': SUP, 'bones': SUPA}, 'props': ['mat'], 'yaw': -4, 'pitch': 4, 'g': 'shoulder01.L', 'focus': ('neck01', 0.7)},
 }
 
 
@@ -115,7 +119,8 @@ def extra_static(kinds, rig, pts):
     if 'wall_front' in kinds:
         made.append(box('wall', (1.4, 0.06, 2.3), (0, min(ys) - 0.04, 1.15), gray))
     if 'wall_hands' in kinds:
-        y = min(bone_world(rig, 'wrist.L').y, bone_world(rig, 'wrist.R').y) - 0.06
+        cs = [bone_world(rig, b) for b in ('wrist.L', 'wrist.R', 'finger3-1.L', 'finger3-1.R')]
+        y = min(p.y for p in pts if any((p - c).length < 0.14 for c in cs)) - 0.032
         made.append(box('wall', (1.4, 0.06, 2.3), (0, y, 1.15), gray))
     if 'wall_feet' in kinds:
         f = bone_world(rig, 'foot.L')
@@ -221,9 +226,114 @@ def plant(rig, objs, ps):
 
 
 PIN = {}
+BODY = {}
 
 
-def pose_at(rig, objs, ps, P):
+def body_setup(human, rig):
+    """Superficie del cuerpo sin brazos: piel + ropa (bajo la polera la piel no existe, Blender la oculta)."""
+    ARM = ('upperarm', 'lowerarm', 'wrist', 'finger', 'metacarpal')
+    BODY['parts'] = []
+    for o in [human] + [c for c in bpy.data.objects if c.type == 'MESH' and c.name.startswith('Human.') and any(k in c.name for k in ('shirt', 'short', 'jeans'))]:
+        me = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+        gname = {g.index: g.name for g in o.vertex_groups if g.name in rig.pose.bones}
+        arm = set()
+        for v in me.vertices:
+            b = max((g for g in v.groups if g.group in gname), key=lambda g: g.weight, default=None)
+            if b and gname[b.group].startswith(ARM):
+                arm.add(v.index)
+        BODY['parts'].append((o, [list(p.vertices) for p in me.polygons if not any(v in arm for v in p.vertices)]))
+        o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh_clear()
+
+
+def body_bvh():
+    from mathutils.bvhtree import BVHTree
+    dg = bpy.context.evaluated_depsgraph_get()
+    co, polys = [], []
+    for o, pl in BODY['parts']:
+        ev = o.evaluated_get(dg)
+        m2 = ev.to_mesh(); mw = ev.matrix_world
+        off = len(co)
+        co += [mw @ v.co for v in m2.vertices]
+        polys += [[i + off for i in p] for p in pl]
+        ev.to_mesh_clear()
+    return BVHTree.FromPolygons(co, polys)
+
+
+def forearms(rig):
+    """Plancha sobre antebrazos: cada mano va al suelo, por delante de su codo (antebrazos paralelos y apoyados)."""
+    head, pel = bone_world(rig, 'head'), bone_world(rig, 'root')
+    fwd = Vector((head.x - pel.x, head.y - pel.y, 0)).normalized()
+    for side in ('L', 'R'):
+        e = bone_world(rig, f'upperarm01.{side}')   # hombro: el codo queda debajo y el antebrazo apoyado hacia adelante
+        t = e + fwd * 0.24
+        t.z = 0.035
+        bpy.data.objects[f'ik_wrist.{side}'].location = t
+
+
+def touch(rig, P):
+    """P['touch'] = {'wrist.R': ('spine04', alto)}: la muñeca queda 'alto' metros sobre la superficie, encima de ese hueso."""
+    bvh = body_bvh()
+    for end, (bone, up) in P['touch'].items():
+        c = bone_world(rig, bone)
+        hit = bvh.ray_cast(c + Vector((0, 0, 0.6)), Vector((0, 0, -1)))[0]
+        if hit is not None:
+            bpy.data.objects['ik_' + end].location = hit + Vector((0, 0, up))
+
+
+def snap_to_floor(rig, objs):
+    bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    z = 1e9
+    for o in objs:
+        ev = o.evaluated_get(dg)
+        me = ev.to_mesh()
+        mw = ev.matrix_world
+        z = min(z, min((mw @ v.co).z for v in me.vertices))
+        ev.to_mesh_clear()
+    rig.location.z -= z
+    bpy.context.view_layer.update()
+
+
+IKB = {'wrist': 'lowerarm02', 'foot': 'lowerleg02'}   # extremo que queda fijo -> hueso que lleva la restricción IK
+
+
+def ik_setup(rig):
+    """Restricciones IK (apagadas) para manos y pies; codo y rodilla solo se doblan como bisagra.
+    Además, la mano/pie fijo conserva su orientación (palma y planta quedan planas)."""
+    for side in ('L', 'R'):
+        for tw in ('upperarm02', 'lowerarm02', 'upperleg02', 'lowerleg02'):
+            pb = rig.pose.bones[f'{tw}.{side}']
+            pb.lock_ik_x = pb.lock_ik_y = pb.lock_ik_z = True
+        for hg in ('lowerarm01', 'lowerleg01'):
+            pb = rig.pose.bones[f'{hg}.{side}']
+            pb.lock_ik_y = pb.lock_ik_z = True
+        for end, cb in IKB.items():
+            e = bpy.data.objects.new(f'ik_{end}.{side}', None)
+            bpy.context.scene.collection.objects.link(e)
+            c = rig.pose.bones[f'{cb}.{side}'].constraints.new('IK')
+            c.name = 'ikfix'
+            c.target = e
+            c.chain_count = 4
+            c.influence = 0
+            r = bpy.data.objects.new(f'rot_{end}.{side}', None)
+            bpy.context.scene.collection.objects.link(r)
+            k = rig.pose.bones[f'{end}.{side}'].constraints.new('COPY_ROTATION')
+            k.name = 'rotfix'
+            k.target = r
+            k.influence = 0
+
+
+def ik_on(rig, ends):
+    """ends: huesos extremo a fijar (ej. 'wrist.L'); None apaga todo."""
+    for side in ('L', 'R'):
+        for end, cb in IKB.items():
+            on = 1 if ends and f'{end}.{side}' in ends else 0
+            rig.pose.bones[f'{cb}.{side}'].constraints['ikfix'].influence = on
+            rig.pose.bones[f'{end}.{side}'].constraints['rotfix'].influence = on
+
+
+def pose_at(rig, objs, ps, P, first=False):
+    ik_on(rig, None)
     set_pose(rig, ps)
     if P.get('plant'):
         plant(rig, objs, ps)
@@ -236,6 +346,32 @@ def pose_at(rig, objs, ps, P):
             ps['xy'] = (PIN['xy'][0] - w.x, PIN['xy'][1] - w.y)
         rig.location.x += ps['xy'][0]; rig.location.y += ps['xy'][1]
     snap_to_floor(rig, objs)
+    ends = P.get('ik')
+    if P.get('touch') or P.get('forearms'):
+        if P.get('forearms'):
+            side = ['wrist.L', 'wrist.R']
+            for _ in range(4):   # bajar el cuerpo hasta que los codos lleguen al suelo
+                forearms(rig)
+                ik_on(rig, side)
+                for e in side:
+                    rig.pose.bones[e].constraints['rotfix'].influence = 0
+                snap_to_floor(rig, objs)
+        else:
+            touch(rig, P)
+            side = [e for e in P['touch']]
+        ik_on(rig, side)
+        for e in side:   # la mano puede girar libre; solo la posición queda fija
+            rig.pose.bones[e].constraints['rotfix'].influence = 0
+        bpy.context.view_layer.update()
+    elif ends:
+        if first:   # el primer cuadro define dónde quedan apoyadas manos/pies
+            for e in ends:
+                bpy.data.objects['ik_' + e].location = bone_world(rig, e)
+                bpy.data.objects['rot_' + e].matrix_world = rig.matrix_world @ rig.pose.bones[e].matrix
+        ik_on(rig, ends)
+        bpy.context.view_layer.update()
+        if not P.get('ik_nosnap'):
+            snap_to_floor(rig, objs)
 
 
 def realism(objs):
@@ -255,6 +391,8 @@ def main():
     objs = [o for o in bpy.data.objects if o.type == 'MESH']
     cam = setup_scene()
     realism(objs)
+    ik_setup(rig)
+    body_setup(human, rig)
     meta = {}
     for pid, P in POSES.items():
         if ONLY and pid not in ONLY:
@@ -274,7 +412,7 @@ def main():
         kinds = P.get('props', [])
         PIN.clear()
         us, vs = [], []
-        pose_at(rig, objs, poses[0], P)
+        pose_at(rig, objs, poses[0], P, True)
         pts0 = mesh_points(objs)
         band_props(kinds, rig, True)
         fixed = static_props(kinds, rig, [p.y for p in pts0]) + extra_static(kinds, rig, pts0)

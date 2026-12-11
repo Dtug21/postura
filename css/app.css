@@ -343,3 +343,7 @@ button,[role=button]{touch-action:manipulation}
 .f3d{background:#E9EEED}
 .f3dthumb{background-color:#E9EEED}
 .f3d .glow{background:radial-gradient(circle,rgba(var(--gc),.95) 0,rgba(var(--gc),.45) 32%,rgba(var(--gc),0) 66%);width:20%}
+/* Texto de fase sobre la animación (qué hacer en cada momento) */
+.f3d .cap{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:8px;align-items:center;font-size:13px;font-weight:600;line-height:1.25;color:#fff;background:rgba(10,20,22,.62);padding:6px 10px 6px 6px;border-radius:12px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);pointer-events:none}
+.f3d .cap b{flex:none;width:20px;height:20px;border-radius:50%;background:#2FD3C1;color:#0B1A1C;display:grid;place-items:center;font-size:12px}
+.f3dthumb .cap{display:none}
